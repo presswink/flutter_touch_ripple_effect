@@ -1,4 +1,11 @@
 # touch_ripple_effect changelog
+## 3.1.0
+* Added hover animation support (`hoverColor`, `hoverDuration`, `hoverScale`) for Web and Desktop
+* Added full Web and Desktop pointer gesture support with `MouseRegion` and `HitTestBehavior.opaque`
+* Improved ripple radius calculation using max corner distance across all device aspect ratios
+* Refactored `TouchFeedback` with non-blocking `AnimationController` for smooth rendering
+* Added complete multi-platform `example/` project with Web, Mobile, and Desktop support
+
 ## 3.0.0
 * Converted from plugins to package
 

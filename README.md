@@ -38,6 +38,9 @@ flutter pub get
 | height          | TouchRippleEffect widget height size                                       | null             | false    |
 | child           | child widget in which you want to apply Touch Ripple effect                | null             | true     |
 | rippleColor     | color that's you want to see as a ripple effect                            | null             | true     |
+| hoverColor      | custom hover highlight background color                                    | null             | false    |
+| hoverDuration   | duration for hover animation fade-in/out                                   | 150 milliseconds | false    |
+| hoverScale      | scale factor applied to widget when hovered                                | null             | false    |
 | onTap           | Listen onTap or click of child Widget  (note: either onTap or onLongPress) | null             | false    |
 | awaitAnimation  | Await the animation to complete onTap                                      | true             | false    |
 | rippleDuration  | how much time take to display ripple effect                                | 300 milliseconds | false    |
@@ -52,6 +55,9 @@ flutter pub get
 |------------------|-------------------------------------------------------------|------------------|----------|
 | child            | child widget in which you want to apply Touch Ripple effect | null             | true     |
 | rippleColor      | color that's you want to see as a ripple effect             | null             | true     |
+| hoverColor       | custom hover highlight background color                     | null             | false    |
+| hoverDuration    | duration for hover animation fade-in/out                    | 150 milliseconds | false    |
+| hoverScale       | scale factor applied to widget when hovered                 | null             | false    |
 | onTap            | Listen onTap or click of child Widget                       | null             | false    |
 | feedbackDuration | how much time take to display ripple effect                 | 300 milliseconds | false    |
 | backgroundColor  | background color of TouchRippleEffect                       | transparent      | false    |
@@ -94,6 +100,8 @@ class _MyAppState extends State<MyApp> {
             TouchRippleEffect(
                 borderRadius: _helloRadius,
                 rippleColor: Colors.white60,
+                hoverColor: Colors.white24,
+                hoverScale: 1.03,
                 onTap: () {
                   print("adi !");
                 },
@@ -190,6 +198,8 @@ class _MyAppState extends State<MyApp> {
                 print(" I am Aditya");
               },
               rippleColor: Colors.blue[200],
+              hoverColor: Colors.blue[100],
+              hoverScale: 1.02,
               child: Container(
                   width: 120,
                   height: 40,

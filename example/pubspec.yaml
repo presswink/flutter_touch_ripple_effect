@@ -1,0 +1,22 @@
+name: touch_ripple_effect_example
+description: "Demonstrates how to use the touch_ripple_effect package."
+publish_to: 'none'
+
+environment:
+  sdk: ^3.10.0
+  flutter: ">=1.17.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  touch_ripple_effect:
+    path: ../
+
+  material_ui: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
