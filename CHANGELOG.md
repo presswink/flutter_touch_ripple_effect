@@ -1,4 +1,12 @@
 # touch_ripple_effect changelog
+
+## 3.1.1
+* Fixed ripple color not clearing after tap animation completes in `TouchRippleEffect` and `TouchFeedback`
+* Added smooth fade-out (`Interval(0.6, 1.0)`) and `Curves.easeOutQuad` expansion curves to `TouchRippleEffect`
+* Reset animation controllers and conditionally removed the ripple `CustomPaint` overlay when idle (guarded with `mounted` checks)
+* Clamped ripple opacity values to `[0.0, 1.0]`
+* Added widget test verifying ripple clears after tap completion
+
 ## 3.1.0
 * Added hover animation support (`hoverColor`, `hoverDuration`, `hoverScale`) for Web and Desktop
 * Added full Web and Desktop pointer gesture support with `MouseRegion` and `HitTestBehavior.opaque`
