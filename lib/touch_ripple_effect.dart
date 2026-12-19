@@ -72,6 +72,14 @@ class _TouchFeedbackState extends State<TouchFeedback>
     _opacityAnimation = Tween<double>(begin: 0.3, end: 0.0).animate(
       CurvedAnimation(parent: _controller, curve: Curves.easeOut),
     );
+    _controller.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        if (mounted) {
+          setState(() {});
+          _controller.reset();
+        }
+      }
+    });
   }
 
   @override
@@ -147,12 +155,11 @@ class _TouchFeedbackState extends State<TouchFeedback>
                 child: AnimatedBuilder(
                   animation: _controller,
                   builder: (context, child) {
-                    if (!_controller.isAnimating &&
-                        _controller.isCompleted) {
+                    if (!_controller.isAnimating) {
                       return const SizedBox.shrink();
                     }
                     return Opacity(
-                      opacity: _opacityAnimation.value,
+                      opacity: _opacityAnimation.value.clamp(0.0, 1.0),
                       child: CustomPaint(
                         painter: RipplePainter(
                           offset: _tapOffset,
@@ -296,6 +303,7 @@ class _TouchRippleEffectState extends State<TouchRippleEffect>
   final GlobalKey _globalKey = GlobalKey();
 
   Animation<double>? _anim;
+  Animation<double>? _fadeAnim;
   late AnimationController _animationController;
   bool _isAnimationCompleted = true;
   double _maxRadius = 0;
@@ -325,13 +333,6 @@ class _TouchRippleEffectState extends State<TouchRippleEffect>
 
   void _update() {
     setState(() {});
-    _animStatus();
-  }
-
-  void _animStatus() {
-    if (_anim != null && _anim!.status == AnimationStatus.completed) {
-      _animationController.stop();
-    }
   }
 
   @override
@@ -341,16 +342,33 @@ class _TouchRippleEffectState extends State<TouchRippleEffect>
   }
 
   void _animate() {
-    _anim =
-        Tween<double>(begin: 0, end: _maxRadius).animate(_animationController);
-    _animationController.reset();
+    _anim = Tween<double>(begin: 0, end: _maxRadius).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeOutQuad,
+      ),
+    );
+    _fadeAnim = Tween<double>(begin: 0.3, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: const Interval(0.6, 1.0, curve: Curves.easeOut),
+      ),
+    );
 
+    _animationController.reset();
     _isAnimationCompleted = false;
     updateKeepAlive();
 
     _animationController.forward().whenCompleteOrCancel(() {
-      _isAnimationCompleted = true;
-      updateKeepAlive();
+      if (mounted) {
+        setState(() {
+          _anim = null;
+          _fadeAnim = null;
+          _isAnimationCompleted = true;
+        });
+        _animationController.reset();
+        updateKeepAlive();
+      }
     });
   }
 
@@ -409,23 +427,24 @@ class _TouchRippleEffectState extends State<TouchRippleEffect>
               ),
             ),
           ),
-          Positioned.fill(
-            child: IgnorePointer(
-              child: ClipRRect(
-                borderRadius: widget.borderRadius ?? BorderRadius.zero,
-                child: Opacity(
-                  opacity: 0.3,
-                  child: CustomPaint(
-                    painter: RipplePainter(
-                      offset: _tapOffset,
-                      circleRadius: _anim?.value ?? 0,
-                      fillColor: widget.rippleColor,
+          if (_anim != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ClipRRect(
+                  borderRadius: widget.borderRadius ?? BorderRadius.zero,
+                  child: Opacity(
+                    opacity: _fadeAnim?.value.clamp(0.0, 1.0) ?? 0.3,
+                    child: CustomPaint(
+                      painter: RipplePainter(
+                        offset: _tapOffset,
+                        circleRadius: _anim?.value ?? 0,
+                        fillColor: widget.rippleColor,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

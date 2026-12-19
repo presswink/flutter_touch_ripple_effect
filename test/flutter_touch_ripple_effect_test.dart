@@ -33,6 +33,40 @@ void main() {
     expect(tapped, isTrue);
   });
 
+  testWidgets('testing TouchRippleEffect ripple clears after tap completion', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TouchRippleEffect(
+            rippleColor: Colors.purple,
+            rippleDuration: const Duration(milliseconds: 200),
+            onTap: () {},
+            child: const SizedBox(width: 100, height: 100, child: Text('Clear Test')),
+          ),
+        ),
+      ),
+    );
+
+    final finder = find.byType(CustomPaint);
+
+    // Tap down starts animation
+    await tester.tap(find.text('Clear Test'));
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(
+      tester.widgetList<CustomPaint>(finder).where((cp) => cp.painter is RipplePainter),
+      isNotEmpty,
+    );
+
+    // Pump until all futures and animations settle completely
+    await tester.pumpAndSettle();
+
+    // CustomPaint for RipplePainter should now be completely cleared
+    final customPaints = tester.widgetList<CustomPaint>(finder);
+    final ripplePainters = customPaints.where((cp) => cp.painter is RipplePainter);
+    expect(ripplePainters, isEmpty);
+  });
+
   testWidgets('testing TouchRippleEffect mouse cursor and hover enter/exit', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
